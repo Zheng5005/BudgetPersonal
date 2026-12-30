@@ -91,3 +91,15 @@ export function todayISO(): string {
   const now = new Date();
   return toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
+
+/**
+ * True when the period is the first quincena of its calendar month,
+ * i.e. its start is the earliest configured payday (clamped to month end).
+ */
+export function isFirstPeriodOfMonth(period: Period, paydays: number[]): boolean {
+  const days = normalizePaydays(paydays);
+  if (days.length === 0) return false;
+  const year = Number(period.start.slice(0, 4));
+  const firstStart = payDate(year, period.month, days[0]);
+  return period.start === firstStart;
+}

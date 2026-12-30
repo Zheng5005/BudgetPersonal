@@ -5,6 +5,7 @@ import {
   getCurrentPeriod,
   getPeriodsForYear,
   isDateInPeriod,
+  isFirstPeriodOfMonth,
   todayISO,
   type Period,
 } from './periods';
@@ -181,5 +182,29 @@ describe('todayISO', () => {
     vi.setSystemTime(new Date(2026, 0, 5, 12, 0, 0));
     expect(todayISO()).toBe('2026-01-05');
     vi.useRealTimers();
+  });
+});
+
+describe('isFirstPeriodOfMonth', () => {
+  const jan15: Period = { key: '2026-01-15', start: '2026-01-15', end: '2026-01-29', month: 1 };
+  const jan30: Period = { key: '2026-01-30', start: '2026-01-30', end: '2026-02-14', month: 1 };
+  const feb28: Period = { key: '2026-02-28', start: '2026-02-28', end: '2026-03-14', month: 2 };
+
+  it('identifies the first quincena of the month', () => {
+    expect(isFirstPeriodOfMonth(jan15, [15, 30])).toBe(true);
+    expect(isFirstPeriodOfMonth(jan30, [15, 30])).toBe(false);
+  });
+
+  it('does not treat the clamped second payday as first', () => {
+    expect(isFirstPeriodOfMonth(feb28, [15, 30])).toBe(false);
+  });
+
+  it('treats a single monthly payday as always first', () => {
+    expect(isFirstPeriodOfMonth(jan30, [30])).toBe(true);
+    expect(isFirstPeriodOfMonth(feb28, [30])).toBe(true);
+  });
+
+  it('works with unsorted paydays', () => {
+    expect(isFirstPeriodOfMonth(jan15, [30, 15])).toBe(true);
   });
 });
