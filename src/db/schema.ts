@@ -30,6 +30,12 @@ export interface FixedExpense {
   name: string;
   amountCents: number;
   frequency: 'per-period' | 'monthly';
+  /**
+   * 1-based quincena of the month a monthly expense is charged in.
+   * Only meaningful for `frequency: 'monthly'`; undefined means the first
+   * quincena of the month.
+   */
+  periodIndex?: number;
   active: boolean;
 }
 

@@ -3,6 +3,7 @@ import { computeSurplus, summarizeExpenses } from './expenses';
 import type { Expense, FixedExpense } from '../db/schema';
 import type { Period } from './periods';
 
+const jan1: Period = { key: '2026-01-01', start: '2026-01-01', end: '2026-01-31', month: 1 };
 const jan15: Period = { key: '2026-01-15', start: '2026-01-15', end: '2026-01-29', month: 1 };
 const jan30: Period = { key: '2026-01-30', start: '2026-01-30', end: '2026-02-14', month: 1 };
 const feb15: Period = { key: '2026-02-15', start: '2026-02-15', end: '2026-02-27', month: 2 };
@@ -83,6 +84,81 @@ describe('summarizeExpenses', () => {
     expect(s.fixedCents).toBe(25000);
     expect(s.looseCents).toBe(3000);
     expect(s.totalCents).toBe(28000);
+  });
+});
+
+describe('summarizeExpenses monthly targeting', () => {
+  it('charges a monthly fixed expense only in the targeted quincena', () => {
+    const f = [
+      fixed({ id: 'internet', amountCents: 3000, frequency: 'monthly', periodIndex: 2 }),
+    ];
+    expect(summarizeExpenses(f, [], [jan15], [15, 30]).fixedCents).toBe(0);
+    expect(summarizeExpenses(f, [], [jan30], [15, 30]).fixedCents).toBe(3000);
+  });
+
+  it('charges a targeted monthly fixed expense once in the monthly view', () => {
+    const f = [
+      fixed({ id: 'internet', amountCents: 3000, frequency: 'monthly', periodIndex: 2 }),
+    ];
+    expect(summarizeExpenses(f, [], [jan15, jan30], [15, 30]).fixedCents).toBe(3000);
+  });
+
+  it('falls back to the last quincena when the target exceeds the month count', () => {
+    const f = [
+      fixed({ id: 'internet', amountCents: 3000, frequency: 'monthly', periodIndex: 3 }),
+    ];
+    expect(summarizeExpenses(f, [], [jan15], [15, 30]).fixedCents).toBe(0);
+    expect(summarizeExpenses(f, [], [jan30], [15, 30]).fixedCents).toBe(3000);
+    expect(summarizeExpenses(f, [], [jan15, jan30], [15, 30]).fixedCents).toBe(3000);
+  });
+
+  it('charges the only quincena when the month has a single payday', () => {
+    const f = [
+      fixed({ id: 'internet', amountCents: 3000, frequency: 'monthly', periodIndex: 2 }),
+    ];
+    expect(summarizeExpenses(f, [], [jan1], [1]).fixedCents).toBe(3000);
+  });
+});
+
+describe('ExpenseSummary breakdown', () => {
+  it('lists the active fixed expenses with their applied amounts', () => {
+    const f = [
+      fixed({ id: 'cada', amountCents: 5000 }),
+      fixed({ id: 'inactivo', amountCents: 1000, active: false }),
+      fixed({ id: 'renta', amountCents: 20000, frequency: 'monthly' }),
+      fixed({ id: 'internet', amountCents: 3000, frequency: 'monthly', periodIndex: 2 }),
+    ];
+    const s = summarizeExpenses(f, [], [jan15, jan30], [15, 30]);
+    expect(s.byFixed.map((x) => x.id)).toEqual(['cada', 'renta', 'internet']);
+    expect(s.byFixed[0]).toMatchObject({
+      id: 'cada',
+      name: 'cada',
+      frequency: 'per-period',
+      appliedCents: 10000,
+    });
+    expect(s.byFixed[0].periodIndex).toBeUndefined();
+    expect(s.byFixed[1]).toMatchObject({
+      id: 'renta',
+      frequency: 'monthly',
+      appliedCents: 20000,
+    });
+    expect(s.byFixed[2]).toMatchObject({
+      id: 'internet',
+      frequency: 'monthly',
+      periodIndex: 2,
+      appliedCents: 3000,
+    });
+  });
+
+  it('lists the loose expenses inside the periods sorted by date', () => {
+    const l = [
+      loose('c', '2026-02-15', 4000),
+      loose('b', '2026-01-25', 2000),
+      loose('a', '2026-01-15', 1000),
+    ];
+    const s = summarizeExpenses([], l, [jan15, jan30], [15, 30]);
+    expect(s.looseInPeriods.map((e) => e.id)).toEqual(['a', 'b']);
+    expect(s.looseCents).toBe(3000);
   });
 });
 

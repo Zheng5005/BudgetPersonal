@@ -194,6 +194,81 @@ describe('GastosPage fixed expenses', () => {
   });
 });
 
+describe('GastosPage monthly target', () => {
+  it('creates a monthly fixed expense targeting the second quincena', async () => {
+    const user = userEvent.setup();
+    render(<GastosPage />);
+    await screen.findByLabelText('Nombre');
+    await user.type(screen.getByLabelText('Nombre'), 'Internet');
+    await user.type(montos()[0], '30');
+    await user.selectOptions(screen.getByLabelText('Frecuencia'), 'monthly');
+    const quincena = await screen.findByLabelText('Quincena del mes');
+    await user.selectOptions(quincena, '2');
+    await user.click(screen.getByRole('button', { name: 'Agregar gasto fijo' }));
+
+    const row = await screen.findByRole('listitem', { name: 'Internet' });
+    expect(within(row).getByText('Mensual · 2ª')).toBeInTheDocument();
+
+    const stored = await db.fixedExpenses.toArray();
+    expect(stored).toHaveLength(1);
+    expect(stored[0].frequency).toBe('monthly');
+    expect(stored[0].periodIndex).toBe(2);
+  });
+
+  it('shows the quincena select only for monthly expenses', async () => {
+    const user = userEvent.setup();
+    render(<GastosPage />);
+    await screen.findByLabelText('Nombre');
+    expect(screen.queryByLabelText('Quincena del mes')).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Frecuencia'), 'monthly');
+    expect(await screen.findByLabelText('Quincena del mes')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Frecuencia'), 'per-period');
+    expect(screen.queryByLabelText('Quincena del mes')).not.toBeInTheDocument();
+  });
+
+  it('omits the target for per-period expenses', async () => {
+    const user = userEvent.setup();
+    render(<GastosPage />);
+    await screen.findByLabelText('Nombre');
+    await user.type(screen.getByLabelText('Nombre'), 'Alquiler');
+    await user.type(montos()[0], '500');
+    await user.click(screen.getByRole('button', { name: 'Agregar gasto fijo' }));
+
+    const stored = await db.fixedExpenses.toArray();
+    expect(stored).toHaveLength(1);
+    expect(stored[0].periodIndex).toBeUndefined();
+  });
+
+  it('changes the target when editing a monthly fixed expense', async () => {
+    await db.fixedExpenses.put({
+      id: 'f1',
+      name: 'Internet',
+      amountCents: 3000,
+      frequency: 'monthly',
+      periodIndex: 2,
+      active: true,
+    });
+    const user = userEvent.setup();
+    render(<GastosPage />);
+    const row = await screen.findByRole('listitem', { name: 'Internet' });
+    await user.click(within(row).getByRole('button', { name: 'Editar' }));
+
+    const quincena = await screen.findByLabelText('Quincena del mes');
+    expect(quincena).toHaveValue('2');
+    await user.selectOptions(quincena, '1');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(async () => {
+      const stored = await db.fixedExpenses.get('f1');
+      expect(stored?.periodIndex).toBe(1);
+    });
+    const updated = await screen.findByRole('listitem', { name: 'Internet' });
+    expect(within(updated).getByText('Mensual')).toBeInTheDocument();
+  });
+});
+
 describe('GastosPage loose expenses', () => {
   it('registers a loose expense with today as default date', async () => {
     const user = userEvent.setup();

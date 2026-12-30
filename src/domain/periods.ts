@@ -93,13 +93,26 @@ export function todayISO(): string {
 }
 
 /**
+ * Position of the period inside its calendar month (1-based) and how many
+ * quincenas that month has. Paydays that do not exist in the month are clamped
+ * to the last day, so two paydays may collapse into a single quincena.
+ */
+export function periodSlot(
+  period: Period,
+  paydays: number[],
+): { slot: number; count: number } {
+  const days = normalizePaydays(paydays);
+  if (days.length === 0) return { slot: 0, count: 0 };
+  const year = Number(period.start.slice(0, 4));
+  const starts = [...new Set(days.map((d) => payDate(year, period.month, d)))].sort();
+  const index = starts.indexOf(period.start);
+  return { slot: index >= 0 ? index + 1 : 0, count: starts.length };
+}
+
+/**
  * True when the period is the first quincena of its calendar month,
  * i.e. its start is the earliest configured payday (clamped to month end).
  */
 export function isFirstPeriodOfMonth(period: Period, paydays: number[]): boolean {
-  const days = normalizePaydays(paydays);
-  if (days.length === 0) return false;
-  const year = Number(period.start.slice(0, 4));
-  const firstStart = payDate(year, period.month, days[0]);
-  return period.start === firstStart;
+  return periodSlot(period, paydays).slot === 1;
 }

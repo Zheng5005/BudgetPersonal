@@ -145,3 +145,90 @@ describe('DashboardPage', () => {
     expect(card('Sobrante').getByText('$810.00')).toBeInTheDocument();
   });
 });
+
+describe('DashboardPage expense breakdown', () => {
+  const fixedExpenses = [
+    { id: 'f1', name: 'Servicios', amountCents: 5000, frequency: 'per-period' as const, active: true },
+    { id: 'f2', name: 'Renta', amountCents: 20000, frequency: 'monthly' as const, active: true },
+    { id: 'f3', name: 'Internet', amountCents: 3000, frequency: 'monthly' as const, periodIndex: 2, active: true },
+  ];
+
+  it('breaks down the expenses of the first quincena', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut(fixedExpenses);
+    await db.expenses.put({ id: 'x1', date: '2026-01-20', description: 'Cena', amountCents: 3000 });
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+
+    const servicios = await screen.findByRole('listitem', { name: 'Servicios' });
+    expect(within(servicios).getByText('Cada quincena')).toBeInTheDocument();
+    expect(within(servicios).getByText('$50.00')).toBeInTheDocument();
+
+    const renta = screen.getByRole('listitem', { name: 'Renta' });
+    expect(within(renta).getByText('Mensual')).toBeInTheDocument();
+    expect(within(renta).getByText('$200.00')).toBeInTheDocument();
+
+    expect(screen.queryByRole('listitem', { name: 'Internet' })).not.toBeInTheDocument();
+
+    const cena = screen.getByRole('listitem', { name: '2026-01-20 Cena $30.00' });
+    expect(within(cena).getByText('$30.00')).toBeInTheDocument();
+
+    const total = screen.getByRole('listitem', { name: 'Total' });
+    expect(within(total).getByText('$280.00')).toBeInTheDocument();
+    expect(card('Gastos').getByText('$280.00')).toBeInTheDocument();
+  });
+
+  it('shows the targeted monthly expense in the second quincena', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut(fixedExpenses);
+    const user = userEvent.setup();
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await waitFor(() => expect(card('Gastos').getByText('$80.00')).toBeInTheDocument());
+
+    const internet = await screen.findByRole('listitem', { name: 'Internet' });
+    expect(within(internet).getByText('Mensual · 2ª')).toBeInTheDocument();
+    expect(within(internet).getByText('$30.00')).toBeInTheDocument();
+    expect(screen.queryByRole('listitem', { name: 'Renta' })).not.toBeInTheDocument();
+  });
+
+  it('aggregates the breakdown in the monthly view', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut(fixedExpenses);
+    await db.expenses.put({ id: 'x1', date: '2026-01-20', description: 'Cena', amountCents: 3000 });
+    const user = userEvent.setup();
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    await user.click(screen.getByRole('button', { name: 'Mes' }));
+    await waitFor(() => expect(card('Gastos').getByText('$360.00')).toBeInTheDocument());
+
+    const servicios = await screen.findByRole('listitem', { name: 'Servicios' });
+    expect(within(servicios).getByText('$100.00')).toBeInTheDocument();
+    const renta = screen.getByRole('listitem', { name: 'Renta' });
+    expect(within(renta).getByText('$200.00')).toBeInTheDocument();
+    const internet = screen.getByRole('listitem', { name: 'Internet' });
+    expect(within(internet).getByText('$30.00')).toBeInTheDocument();
+
+    const total = screen.getByRole('listitem', { name: 'Total' });
+    expect(within(total).getByText('$360.00')).toBeInTheDocument();
+  });
+
+  it('excludes loose expenses outside the viewed period', async () => {
+    await seedMixed();
+    await db.expenses.put({ id: 'x2', date: '2026-02-15', description: 'Libro', amountCents: 4000 });
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    expect(
+      screen.queryByRole('listitem', { name: '2026-02-15 Libro $40.00' }),
+    ).not.toBeInTheDocument();
+    expect(card('Gastos').getByText('$0.00')).toBeInTheDocument();
+  });
+
+  it('shows the empty state when the period has no expenses', async () => {
+    await seedMixed();
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    expect(await screen.findByText('No hay gastos en este periodo.')).toBeInTheDocument();
+  });
+});

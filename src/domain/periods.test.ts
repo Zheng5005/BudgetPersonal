@@ -6,6 +6,7 @@ import {
   getPeriodsForYear,
   isDateInPeriod,
   isFirstPeriodOfMonth,
+  periodSlot,
   todayISO,
   type Period,
 } from './periods';
@@ -206,5 +207,28 @@ describe('isFirstPeriodOfMonth', () => {
 
   it('works with unsorted paydays', () => {
     expect(isFirstPeriodOfMonth(jan15, [30, 15])).toBe(true);
+  });
+});
+
+describe('periodSlot', () => {
+  const jan1: Period = { key: '2026-01-01', start: '2026-01-01', end: '2026-01-31', month: 1 };
+  const jan15: Period = { key: '2026-01-15', start: '2026-01-15', end: '2026-01-29', month: 1 };
+  const jan30: Period = { key: '2026-01-30', start: '2026-01-30', end: '2026-02-14', month: 1 };
+  const feb28: Period = { key: '2026-02-28', start: '2026-02-28', end: '2026-03-14', month: 2 };
+
+  it('places the first quincena of January in slot 1', () => {
+    expect(periodSlot(jan15, [15, 30])).toEqual({ slot: 1, count: 2 });
+  });
+
+  it('places the second quincena of January in slot 2', () => {
+    expect(periodSlot(jan30, [15, 30])).toEqual({ slot: 2, count: 2 });
+  });
+
+  it('collapses paydays that clamp to the same day (Feb 2026)', () => {
+    expect(periodSlot(feb28, [30, 31])).toEqual({ slot: 1, count: 1 });
+  });
+
+  it('reports a single slot with a single payday', () => {
+    expect(periodSlot(jan1, [1])).toEqual({ slot: 1, count: 1 });
   });
 });

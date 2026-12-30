@@ -3,6 +3,7 @@ import { db, type FixedExpense } from '../db/schema';
 import { formatCents, parseDollarsToCents } from '../domain/money';
 import { todayISO } from '../domain/periods';
 import { useExpenses, useFixedExpenses } from '../hooks/useExpenses';
+import { useSettings } from '../hooks/useSettings';
 
 type Frequency = 'per-period' | 'monthly';
 
@@ -11,13 +12,37 @@ const FREQUENCY_LABEL: Record<Frequency, string> = {
   monthly: 'Mensual',
 };
 
+const QUINCENA_LABEL: Record<number, string> = {
+  1: 'Primera quincena',
+  2: 'Segunda quincena',
+  3: 'Tercera quincena',
+  4: 'Cuarta quincena',
+  5: 'Quinta quincena',
+  6: 'Sexta quincena',
+};
+
+function quincenaLabel(index: number): string {
+  return QUINCENA_LABEL[index] ?? `${index}ª quincena`;
+}
+
+/** Badge text: "Mensual · 2ª" when a monthly expense targets a later quincena. */
+function frequencyBadge(fixed: FixedExpense): string {
+  const suffix =
+    fixed.frequency === 'monthly' && (fixed.periodIndex ?? 1) > 1
+      ? ` · ${fixed.periodIndex}ª`
+      : '';
+  return `${FREQUENCY_LABEL[fixed.frequency]}${suffix}`;
+}
+
 export default function GastosPage() {
   const fixedExpenses = useFixedExpenses();
   const expenses = useExpenses();
+  const settings = useSettings();
 
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [frequency, setFrequency] = useState<Frequency>('per-period');
+  const [periodIndex, setPeriodIndex] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [fixedError, setFixedError] = useState<string | null>(null);
 
@@ -26,12 +51,17 @@ export default function GastosPage() {
   const [looseAmount, setLooseAmount] = useState('');
   const [expenseError, setExpenseError] = useState<string | null>(null);
 
+  /** Number of quincenas the configured paydays produce in a month. */
+  const quincenaCount = settings ? new Set(settings.paydays).size : 0;
+  const selectedIndex = quincenaCount > 0 ? Math.min(periodIndex, quincenaCount) : periodIndex;
+
   if (!fixedExpenses || !expenses) return <p>Cargando…</p>;
 
   function resetFixedForm() {
     setName('');
     setAmount('');
     setFrequency('per-period');
+    setPeriodIndex(1);
     setEditingId(null);
   }
 
@@ -49,12 +79,15 @@ export default function GastosPage() {
     const existing = editingId
       ? fixedExpenses!.find((f) => f.id === editingId)
       : undefined;
+    const maxIndex = quincenaCount > 0 ? quincenaCount : Math.max(periodIndex, 1);
+    const target = Math.min(Math.max(periodIndex, 1), maxIndex);
     const fixed: FixedExpense = {
       id: editingId ?? crypto.randomUUID(),
       name: trimmed,
       amountCents: parsed,
       frequency,
       active: existing ? existing.active : true,
+      ...(frequency === 'monthly' ? { periodIndex: target } : {}),
     };
     await db.fixedExpenses.put(fixed);
     setFixedError(null);
@@ -66,6 +99,7 @@ export default function GastosPage() {
     setName(fixed.name);
     setAmount(String(fixed.amountCents / 100));
     setFrequency(fixed.frequency);
+    setPeriodIndex(fixed.periodIndex ?? 1);
     setFixedError(null);
   }
 
@@ -139,6 +173,21 @@ export default function GastosPage() {
             <option value="monthly">Mensual</option>
           </select>
         </label>
+        {frequency === 'monthly' && settings && (
+          <label>
+            Quincena del mes
+            <select
+              value={String(selectedIndex)}
+              onChange={(e) => setPeriodIndex(Number(e.target.value))}
+            >
+              {Array.from({ length: quincenaCount }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {quincenaLabel(n)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="form-actions">
           <button type="button" className="primary" onClick={handleSaveFixed}>
             {editingId ? 'Guardar cambios' : 'Agregar gasto fijo'}
@@ -160,7 +209,7 @@ export default function GastosPage() {
             <li key={f.id} aria-label={f.name}>
               <span className="row-main">
                 <strong>{f.name}</strong>
-                <span className="badge">{FREQUENCY_LABEL[f.frequency]}</span>
+                <span className="badge">{frequencyBadge(f)}</span>
                 {!f.active && <span className="badge badge-off">Inactivo</span>}
               </span>
               <span className="row-amount">{formatCents(f.amountCents)}</span>
