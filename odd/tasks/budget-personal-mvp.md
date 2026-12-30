@@ -17,6 +17,9 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - S11 (deposits): registrar depositos reales (fuente, fecha, monto, nota) cuando entra el dinero; listar y eliminar.
 - S12 (expected vs real): "Esperado y real por separado" — esperado = suma de montos esperados de fuentes fijas activas por periodo; real = depositos registrados en el periodo; diferencia visible; desglose por fuente; "Uno solo que combina fuentes".
 - S13 (views): dashboard con selector de quincena (navegacion anterior/siguiente, periodo actual por defecto) y toggle "Quincena | Mes"; vista mensual suma los periodos del mes (S3) y multiplica el esperado por la cantidad de periodos.
+- S14 (fixed expenses): "Fijos recurrentes + gastos sueltos" — plantilla CRUD de gastos fijos (nombre, monto, frecuencia "Cada quincena" | "Mensual", activar/desactivar); regla L6: el gasto mensual se imputa a la primera quincena del mes.
+- S15 (loose expenses): gastos sueltos con descripcion, fecha y monto; registrar, listar y eliminar; validacion sin guardar datos invalidos.
+- S16 (surplus): Dashboard agrega tarjetas "Gastos" (fijos aplicados + sueltos del periodo visto) y "Sobrante" = Real − Gastos; vista mensual: cada-quincena × N periodos + mensuales una vez por mes + sueltos del mes.
 
 ## Tasks
 
@@ -32,6 +35,10 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 | T8 | S10, S11 | inline, test-first (Ingresos CRUD + deposits) | b000a3e |
 | T9 | S12, S13 | inline, test-first (Dashboard + App wiring) | c14a4b3 |
 | T10 | Phase 2 | inline gates (test + build) | 72/72 tests, build+PWA OK |
+| T11 | S14, S16 | inline, test-first (expense summary + first-of-month + surplus) | 9f94c2f |
+| T12 | S14, S15 | worker (Gastos page CRUD + loose expenses) | 81fffb0 |
+| T13 | S16 | inline, test-first (Dashboard Gastos/Sobrante cards + App wiring) | 03029c4 |
+| T14 | Phase 3 | inline gates (test + build) | 106/106 tests, build+PWA OK |
 
 ## Log
 
@@ -46,3 +53,5 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - L9 (evidence): T6 complete, commit b77d0ed. No meaningful RED for a purely visual change; verification = 41/41 behavior tests + build/PWA + headless-Chrome screenshots at 1280px and 390px (desktop dashboard/settings, mobile dashboard/settings). Fixes during review: mobile nav wrapped so the active tab stays visible; muted text darkened to #6b6455 for WCAG AA; stale SW precache in reused Chrome profile diagnosed (fresh profile for proof). Risk: none (styles/markup only; texts, roles and behavior unchanged).
 - L10 (user, verbatim): "Ok, me gusta más, avanzemos con la Fase 2" — Phase 2 authorized (S10-S13, T7-T10).
 - L11 (evidence): Phase 2 complete. RED observed per unit (summary module, IngresosPage, DashboardPage), then GREEN 72/72; npm run build OK (PWA precache 7 entries). Commits: 4216498 (T7), b000a3e (T8), c14a4b3 (T9). Visual proof: headless Chrome with seeded IndexedDB data at 1280px/390px (dashboard quincena, ingresos, mobile dashboard); added Esperado/Real column headers and mobile column sizing after critique. Fixes during GREEN: async liveQuery races in tests (await findBy* before sync queries); listitem role needs explicit aria-label; es-ES Intl month label is "enero de 2026"; first-render period list must derive from current period when periodKey is null; stale SW precache again required a fresh Chrome profile. Risk: none (all new code; Settings/Ajustes behavior untouched and still covered).
+- L12 (user, verbatim): "Sigue con la Fase 3" — Phase 3 authorized (S14-S16, T11-T14).
+- L13 (evidence): Phase 3 complete. T11 inline test-first (RED→GREEN, 14 domain tests). T12 delegated to gentle-ai-worker (background, disjoint surfaces): 16 tests RED→GREEN, deviation reviewed and accepted (sortBy instead of orderBy('name') — name not indexed on fixedExpenses, schema off-limits); parent review fix: distinct labels Monto / Monto del gasto. T13 inline test-first (RED→GREEN, 4 dashboard + 1 nav test), Dashboard unified on worker hooks, Gastos wired. Gates: 106/106 vitest, npm run build OK (PWA precache 7). Visual proof: headless Chrome seeded data, desktop gastos + dashboard (5 cards) and mobile; monthly Renta correctly charged only to first December quincena. Commits: 9f94c2f (T11), 81fffb0 (T12), 03029c4 (T13). Risk: none (new code; shared periods.ts only additive, existing tests green).
