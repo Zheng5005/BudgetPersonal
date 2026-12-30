@@ -43,4 +43,16 @@ describe('App navigation', () => {
       screen.getByRole('heading', { name: 'Depósitos', level: 3 }),
     ).toBeInTheDocument();
   });
+
+  it('opens the Gastos section with fixed and loose expenses', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Gastos' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Gastos fijos', level: 3 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Gastos sueltos', level: 3 }),
+    ).toBeInTheDocument();
+  });
 });

@@ -9,6 +9,8 @@ beforeEach(async () => {
   vi.setSystemTime(new Date(2026, 0, 20, 12, 0, 0));
   await db.incomeSources.clear();
   await db.incomeEntries.clear();
+  await db.fixedExpenses.clear();
+  await db.expenses.clear();
   await db.settings.clear();
   await ensureSettings();
 });
@@ -91,5 +93,55 @@ describe('DashboardPage', () => {
     await screen.findByLabelText('Esperado');
     expect(card('Esperado').getByText('$0.00')).toBeInTheDocument();
     expect(card('Real').getByText('$0.00')).toBeInTheDocument();
+  });
+
+  it('shows expenses and surplus for the current quincena', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut([
+      { id: 'f1', name: 'Servicios', amountCents: 5000, frequency: 'per-period', active: true },
+      { id: 'f2', name: 'Renta', amountCents: 20000, frequency: 'monthly', active: true },
+    ]);
+    await db.expenses.put({ id: 'x1', date: '2026-01-20', description: 'Cena', amountCents: 3000 });
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    expect(card('Gastos').getByText('$280.00')).toBeInTheDocument();
+    expect(card('Sobrante').getByText('$970.00')).toBeInTheDocument();
+  });
+
+  it('aggregates expenses and surplus in the monthly view', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut([
+      { id: 'f1', name: 'Servicios', amountCents: 5000, frequency: 'per-period', active: true },
+      { id: 'f2', name: 'Renta', amountCents: 20000, frequency: 'monthly', active: true },
+    ]);
+    await db.expenses.bulkPut([
+      { id: 'x1', date: '2026-01-20', description: 'Cena', amountCents: 3000 },
+      { id: 'x2', date: '2026-02-01', description: 'Libro', amountCents: 4000 },
+    ]);
+    const user = userEvent.setup();
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    await user.click(screen.getByRole('button', { name: 'Mes' }));
+    await waitFor(() =>
+      expect(card('Gastos').getByText('$370.00')).toBeInTheDocument(),
+    );
+    expect(card('Sobrante').getByText('$1,780.00')).toBeInTheDocument();
+  });
+
+  it('does not charge the monthly fixed expense in the second quincena', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut([
+      { id: 'f1', name: 'Servicios', amountCents: 5000, frequency: 'per-period', active: true },
+      { id: 'f2', name: 'Renta', amountCents: 20000, frequency: 'monthly', active: true },
+    ]);
+    await db.expenses.put({ id: 'x2', date: '2026-02-01', description: 'Libro', amountCents: 4000 });
+    const user = userEvent.setup();
+    render(<DashboardPage />);
+    await screen.findByLabelText('Esperado');
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await waitFor(() =>
+      expect(card('Gastos').getByText('$90.00')).toBeInTheDocument(),
+    );
+    expect(card('Sobrante').getByText('$810.00')).toBeInTheDocument();
   });
 });

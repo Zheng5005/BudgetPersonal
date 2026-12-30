@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DashboardPage from './pages/DashboardPage';
+import GastosPage from './pages/GastosPage';
 import IngresosPage from './pages/IngresosPage';
 import Placeholder from './pages/Placeholder';
 import SettingsPage from './pages/SettingsPage';
@@ -42,6 +43,8 @@ export default function App() {
             <DashboardPage />
           ) : section === 'ingresos' ? (
             <IngresosPage />
+          ) : section === 'gastos' ? (
+            <GastosPage />
           ) : section === 'ajustes' ? (
             <SettingsPage />
           ) : (
