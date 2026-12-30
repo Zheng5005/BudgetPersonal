@@ -13,6 +13,10 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - S7 (storage): Dexie tables: settings, incomeSources, incomeEntries, fixedExpenses, expenses, savingsContributions, wishlistItems (schema per approved plan).
 - S8 (product decisions, later phases): "Esperado y real por separado"; "Uno solo que combina fuentes"; "Fijos recurrentes + gastos sueltos"; "Aporte manual cuando sobra"; "Un fondo único sin origen"; "Filtros por fuente de dinero"; wishlist "Manual: link + título + precio".
 - S9 (UI, added later): "haz que se vea minima, pero actual, que tenga un poco de vida, como idea, puedes hacer que se vea como una pagina de papel, como si estuviera en un registro." — paper/ledger aesthetic: sheet on desk, red margin rule, ruled lines, serif display + sans body + tabular figures, restrained motion; all existing texts/roles/behavior unchanged.
+- S10 (income sources): CRUD de fuentes con tipo "fijo" (monto esperado por quincena) o "espontaneo" (custom L2: "asi seria bueno diferencias cuando es un ingreso espontaneo vs fijo"), activar/desactivar.
+- S11 (deposits): registrar depositos reales (fuente, fecha, monto, nota) cuando entra el dinero; listar y eliminar.
+- S12 (expected vs real): "Esperado y real por separado" — esperado = suma de montos esperados de fuentes fijas activas por periodo; real = depositos registrados en el periodo; diferencia visible; desglose por fuente; "Uno solo que combina fuentes".
+- S13 (views): dashboard con selector de quincena (navegacion anterior/siguiente, periodo actual por defecto) y toggle "Quincena | Mes"; vista mensual suma los periodos del mes (S3) y multiplica el esperado por la cantidad de periodos.
 
 ## Tasks
 
@@ -24,6 +28,10 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 | T4 | S5, S6 | inline | 6726141 |
 | T5 | all Phase 1 | inline gates (test + build) | 41/41 tests, build+PWA OK |
 | T6 | S9 | inline, visual change (no meaningful RED; behavior suite + build as verification) | b77d0ed |
+| T7 | S12, S13 | inline, test-first (summary + current/adjacent period) | 4216498 |
+| T8 | S10, S11 | inline, test-first (Ingresos CRUD + deposits) | b000a3e |
+| T9 | S12, S13 | inline, test-first (Dashboard + App wiring) | c14a4b3 |
+| T10 | Phase 2 | inline gates (test + build) | 72/72 tests, build+PWA OK |
 
 ## Log
 
@@ -36,3 +44,5 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - L7 (evidence): Phase 1 complete on feat/budget-personal-mvp. RED observed (4 suites failing on missing domain modules), then GREEN 41/41 (vitest 2.1.9). Gates: npm run build OK (tsc --noEmit + vite build, PWA generateSW, 7 precache entries). Commits: 1e8f65c (T1-T3), 6726141 (T4). Fixes during GREEN: liveQuery querier must stay read-only (seed moved to useEffect); explicit RTL cleanup in setup (Vitest globals off); coverage test aligned to S3 (Jan 1-14 belongs to previous year's last period). Risk: none (all new code, no shared existing behavior).
 - L8 (user, verbatim): "Antes de avanzar, puedes mejorar la UI?, haz que se vea minima, pero actual, que tenga un poco de vida, como idea, puedes hacer que se vea como una pagina de papel, como si estuviera en un registro." — UI restyle authorized before Phase 2; added S9/T6.
 - L9 (evidence): T6 complete, commit b77d0ed. No meaningful RED for a purely visual change; verification = 41/41 behavior tests + build/PWA + headless-Chrome screenshots at 1280px and 390px (desktop dashboard/settings, mobile dashboard/settings). Fixes during review: mobile nav wrapped so the active tab stays visible; muted text darkened to #6b6455 for WCAG AA; stale SW precache in reused Chrome profile diagnosed (fresh profile for proof). Risk: none (styles/markup only; texts, roles and behavior unchanged).
+- L10 (user, verbatim): "Ok, me gusta más, avanzemos con la Fase 2" — Phase 2 authorized (S10-S13, T7-T10).
+- L11 (evidence): Phase 2 complete. RED observed per unit (summary module, IngresosPage, DashboardPage), then GREEN 72/72; npm run build OK (PWA precache 7 entries). Commits: 4216498 (T7), b000a3e (T8), c14a4b3 (T9). Visual proof: headless Chrome with seeded IndexedDB data at 1280px/390px (dashboard quincena, ingresos, mobile dashboard); added Esperado/Real column headers and mobile column sizing after critique. Fixes during GREEN: async liveQuery races in tests (await findBy* before sync queries); listitem role needs explicit aria-label; es-ES Intl month label is "enero de 2026"; first-render period list must derive from current period when periodKey is null; stale SW precache again required a fresh Chrome profile. Risk: none (all new code; Settings/Ajustes behavior untouched and still covered).
