@@ -8,8 +8,10 @@ import {
   type Period,
 } from '../domain/periods';
 import { summarizeIncome } from '../domain/summary';
+import { computeFreeSurplus, summarizeSavings } from '../domain/savings';
 import { useIncomeEntries, useIncomeSources } from '../hooks/useIncome';
 import { useExpenses, useFixedExpenses } from '../hooks/useExpenses';
+import { useSavingsContributions } from '../hooks/useSavings';
 import { useSettings } from '../hooks/useSettings';
 
 const dayFmt = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
@@ -42,6 +44,7 @@ export default function DashboardPage() {
   const entries = useIncomeEntries();
   const fixedExpenses = useFixedExpenses();
   const looseExpenses = useExpenses();
+  const contributions = useSavingsContributions();
   const [view, setView] = useState<View>('quincena');
   const [periodKey, setPeriodKey] = useState<string | null>(null);
   const [monthAnchor, setMonthAnchor] = useState<{ year: number; month: number } | null>(null);
@@ -61,7 +64,14 @@ export default function DashboardPage() {
     ];
   }, [paydays, selectedKey]);
 
-  if (!settings || !sources || !entries || !fixedExpenses || !looseExpenses)
+  if (
+    !settings ||
+    !sources ||
+    !entries ||
+    !fixedExpenses ||
+    !looseExpenses ||
+    !contributions
+  )
     return <p>Cargando…</p>;
 
   const current = getCurrentPeriod(todayISO(), settings.paydays);
@@ -78,7 +88,11 @@ export default function DashboardPage() {
       : getPeriodsForYear(month.year, settings.paydays).filter((p) => p.month === month.month);
   const summary = summarizeIncome(sources, entries, periods);
   const expenseSummary = summarizeExpenses(fixedExpenses, looseExpenses, periods, settings.paydays);
-  const surplus = computeSurplus(summary.actualCents, expenseSummary);
+  const savings = summarizeSavings(contributions, periods);
+  const surplus = computeFreeSurplus(
+    computeSurplus(summary.actualCents, expenseSummary),
+    savings.totalCents,
+  );
 
   const label =
     view === 'quincena'
@@ -174,6 +188,10 @@ export default function DashboardPage() {
         <div className="card" aria-label="Gastos">
           <h3>Gastos</h3>
           <p className="amount">{formatCents(expenseSummary.totalCents)}</p>
+        </div>
+        <div className="card" aria-label="Ahorro">
+          <h3>Ahorro</h3>
+          <p className="amount">{formatCents(savings.totalCents)}</p>
         </div>
         <div className="card" aria-label="Sobrante">
           <h3>Sobrante</h3>

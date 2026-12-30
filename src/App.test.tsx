@@ -55,4 +55,16 @@ describe('App navigation', () => {
       screen.getByRole('heading', { name: 'Gastos sueltos', level: 3 }),
     ).toBeInTheDocument();
   });
+
+  it('opens the Ahorro section with the annual fund', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Ahorro' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Ahorro', level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Acumulado del año', level: 3 }),
+    ).toBeInTheDocument();
+  });
 });

@@ -11,6 +11,7 @@ beforeEach(async () => {
   await db.incomeEntries.clear();
   await db.fixedExpenses.clear();
   await db.expenses.clear();
+  await db.savingsContributions.clear();
   await db.settings.clear();
   await ensureSettings();
 });
@@ -230,5 +231,53 @@ describe('DashboardPage expense breakdown', () => {
     render(<DashboardPage />);
     await screen.findByLabelText('Esperado');
     expect(await screen.findByText('No hay gastos en este periodo.')).toBeInTheDocument();
+  });
+});
+
+describe('DashboardPage savings', () => {
+  it('shows the savings of the period and subtracts them from the surplus', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut([
+      { id: 'f1', name: 'Servicios', amountCents: 5000, frequency: 'per-period', active: true },
+      { id: 'f2', name: 'Renta', amountCents: 20000, frequency: 'monthly', active: true },
+    ]);
+    await db.expenses.put({ id: 'x1', date: '2026-01-20', description: 'Cena', amountCents: 3000 });
+    await db.savingsContributions.put({
+      id: '2026-01-15',
+      periodKey: '2026-01-15',
+      amountCents: 20000,
+    });
+    render(<DashboardPage />);
+    await screen.findByLabelText('Ahorro');
+    expect(card('Gastos').getByText('$280.00')).toBeInTheDocument();
+    expect(card('Ahorro').getByText('$200.00')).toBeInTheDocument();
+    expect(card('Sobrante').getByText('$770.00')).toBeInTheDocument();
+  });
+
+  it('sums the contributions of both January periods in the monthly view', async () => {
+    await seedMixed();
+    await db.savingsContributions.bulkPut([
+      { id: '2026-01-15', periodKey: '2026-01-15', amountCents: 20000 },
+      { id: '2026-01-30', periodKey: '2026-01-30', amountCents: 30000 },
+    ]);
+    const user = userEvent.setup();
+    render(<DashboardPage />);
+    await screen.findByLabelText('Ahorro');
+    expect(card('Ahorro').getByText('$200.00')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mes' }));
+    await waitFor(() => expect(card('Ahorro').getByText('$500.00')).toBeInTheDocument());
+  });
+
+  it('keeps the previous surplus when there are no contributions', async () => {
+    await seedMixed();
+    await db.fixedExpenses.bulkPut([
+      { id: 'f1', name: 'Servicios', amountCents: 5000, frequency: 'per-period', active: true },
+      { id: 'f2', name: 'Renta', amountCents: 20000, frequency: 'monthly', active: true },
+    ]);
+    await db.expenses.put({ id: 'x1', date: '2026-01-20', description: 'Cena', amountCents: 3000 });
+    render(<DashboardPage />);
+    await screen.findByLabelText('Ahorro');
+    expect(card('Ahorro').getByText('$0.00')).toBeInTheDocument();
+    expect(card('Sobrante').getByText('$970.00')).toBeInTheDocument();
   });
 });
