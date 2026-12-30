@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   daysInMonth,
+  getCurrentPeriod,
   getPeriodsForYear,
   isDateInPeriod,
+  todayISO,
   type Period,
 } from './periods';
 
@@ -138,5 +140,46 @@ describe('isDateInPeriod', () => {
   it('excludes dates outside the period', () => {
     expect(isDateInPeriod('2026-01-29', period)).toBe(false);
     expect(isDateInPeriod('2026-02-15', period)).toBe(false);
+  });
+});
+
+describe('getCurrentPeriod', () => {
+  it('returns the period containing a mid-period date', () => {
+    const p = getCurrentPeriod('2026-01-20', [15, 30]);
+    expect(p.key).toBe('2026-01-15');
+    expect(p.end).toBe('2026-01-29');
+  });
+
+  it('returns the previous year tail for early January', () => {
+    const p = getCurrentPeriod('2026-01-05', [15, 30]);
+    expect(p.key).toBe('2025-12-30');
+    expect(p.end).toBe('2026-01-14');
+  });
+
+  it('handles the clamped February payday', () => {
+    const p = getCurrentPeriod('2026-02-28', [15, 30]);
+    expect(p.key).toBe('2026-02-28');
+    expect(p.end).toBe('2026-03-14');
+  });
+
+  it('works with a single monthly payday', () => {
+    const p = getCurrentPeriod('2026-06-10', [1]);
+    expect(p.key).toBe('2026-06-01');
+    expect(p.end).toBe('2026-06-30');
+  });
+
+  it('includes the payday itself', () => {
+    const p = getCurrentPeriod('2026-03-15', [15, 30]);
+    expect(p.key).toBe('2026-03-15');
+  });
+});
+
+describe('todayISO', () => {
+  it('returns the local civil date', async () => {
+    const { vi } = await import('vitest');
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 5, 12, 0, 0));
+    expect(todayISO()).toBe('2026-01-05');
+    vi.useRealTimers();
   });
 });

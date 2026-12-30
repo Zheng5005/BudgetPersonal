@@ -71,3 +71,23 @@ export function getPeriodsForYear(year: number, paydays: number[]): Period[] {
 export function isDateInPeriod(date: string, period: Period): boolean {
   return date >= period.start && date <= period.end;
 }
+
+/** The period containing the given date, including the previous year's tail. */
+export function getCurrentPeriod(date: string, paydays: number[]): Period {
+  const year = Number(date.slice(0, 4));
+  const candidates = [
+    ...getPeriodsForYear(year - 1, paydays),
+    ...getPeriodsForYear(year, paydays),
+  ];
+  const found = candidates.find((p) => isDateInPeriod(date, p));
+  if (!found) {
+    throw new Error(`No period contains ${date} for paydays ${paydays.join(',')}`);
+  }
+  return found;
+}
+
+/** Today as a local civil date YYYY-MM-DD. */
+export function todayISO(): string {
+  const now = new Date();
+  return toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
