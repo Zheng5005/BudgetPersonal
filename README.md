@@ -16,6 +16,6 @@ npm run preview  # servir el build
 
 Repo público: [github.com/Zheng5005/BudgetPersonal](https://github.com/Zheng5005/BudgetPersonal) (rama `main`).
 
-Hecho: scaffold PWA + esquema Dexie; dominio (dinero en centavos, quincenas según días de pago, resúmenes de ingresos y gastos, ahorro); UI libro de cuentas en papel; Ajustes (días de pago); Ingresos (fuentes fijas/esporádicas + depósitos); Gastos (plantilla fija con asignación por quincena del mes + sueltos); Dashboard (esperado vs real, gastos, sobrante, desgloses, vistas quincenal y mensual). En curso: Fase 4 — Ahorro (fondo anual único, aporte manual por quincena sugerido desde el sobrante). Pendientes: Wishlist con filtros de alcanzabilidad, export/import JSON y pulido final.
+Hecho: scaffold PWA + esquema Dexie; dominio (dinero en centavos, quincenas según días de pago, resúmenes de ingresos, gastos y ahorro, alcanzabilidad); UI libro de cuentas en papel; Ajustes (días de pago); Ingresos (fuentes fijas/esporádicas + depósitos); Gastos (plantilla fija con asignación por quincena del mes + sueltos); Ahorro (fondo anual único, aporte manual por quincena sugerido desde el sobrante); Wishlist (artículos manuales con link/imagen, filtros Ahorro/Sobrante/Ambos con "Te alcanza" / "Faltan $X"); Dashboard (esperado vs real, gastos, ahorro, sobrante libre, desgloses, vistas quincenal y mensual). Pendiente: export/import JSON y pulido final (Fase 6).
 
 Especificación y tareas: `odd/tasks/budget-personal-mvp.md`.
