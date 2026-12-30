@@ -1,0 +1,33 @@
+# BudgetPersonal MVP
+
+Personal budget PWA: quincenal income planning (expected vs real), recurring + loose expenses, manual annual savings fund, and a wishlist with affordability filters. Local-only, offline, USD, Spanish UI. Phase 1 authorized first: scaffold + domain + settings/navigation shell.
+
+## Specs
+
+- S1 (platform): "Web local (PWA) en el navegador" — installable PWA, no server/accounts, data on device, offline after install; Spanish UI; amounts "USD (dólar)" formatted en-US.
+- S2 (paydays): "Según mi fecha de pago" — configurable paydays (default 15 and 30); a payday that does not exist in a month clamps to the last day (day 30 in February → 28/29). Valid range 1–31.
+- S3 (periods): each quincena runs from a payday to the day before the next payday; last period of the year extends into the next year. "Prefiero que se haga el presupuesto en base a ingresos quincenales (y mostrarlo tambien con una vista mensual)" — monthly view groups periods by the calendar month of their start.
+- S4 (money): amounts stored as integer cents; no percentages anywhere ("no quiero que este basado en porcentajes").
+- S5 (settings): settings page edits paydays, persisted locally (Dexie); defaults seeded on first load.
+- S6 (navigation): shell with sections Dashboard, Ingresos, Gastos, Ahorro, Wishlist, Ajustes; sections not yet built show a placeholder.
+- S7 (storage): Dexie tables: settings, incomeSources, incomeEntries, fixedExpenses, expenses, savingsContributions, wishlistItems (schema per approved plan).
+- S8 (product decisions, later phases): "Esperado y real por separado"; "Uno solo que combina fuentes"; "Fijos recurrentes + gastos sueltos"; "Aporte manual cuando sobra"; "Un fondo único sin origen"; "Filtros por fuente de dinero"; wishlist "Manual: link + título + precio".
+
+## Tasks
+
+| ID | Specs | Route | Commit |
+|----|-------|-------|--------|
+| T1 | S1, S7 | inline | pending |
+| T2 | S4 | inline, test-first | pending |
+| T3 | S2, S3 | inline, test-first | pending |
+| T4 | S5, S6 | inline | pending |
+| T5 | all Phase 1 | inline gates (test + build) | pending |
+
+## Log
+
+- L1 (user, verbatim): "Quiero hacer una app para calcular mi Budget cada quincena/mes, quiero hacer un apartado para hacer diferentes Budgets dependiendo de diferentes fuentes de ingresos, un apartado para un ahorro que se acumularia a traves del año (tambien basado en diferentes fuentes de ingresos), no quiero que este basado en porcentajes, digamos que con lo que sobra del los ingresos quincenales/mensuales se pueda elegir una cantidad estable para poder ahorrar, tambien quiero que exista un apartado de "Wishlist" en donde pueda poner articulos (manual o con un link) para ver para que cosas me alcanza con el ahorro y/o con el dinero sobrante de los pagos, para empezar me puedes hacer todas las preguntas que quieras para tener una idea compartida entre los 2."
+- L2 (user decisions, round 1): "Web local (PWA) en el navegador"; "Planear y registrar gastos reales"; custom: "Prefiero que se haga el presupuesto en base a ingresos quincenales (y mostrarlo tambien con una vista mensual), aunque no siempre son fijos, asi seria bueno diferencias cuando es un ingreso espontaneo vs fijo."; "USD (dólar)".
+- L3 (user decisions, round 2): "Esperado y real por separado"; "Aporte manual cuando sobra"; "Un fondo único sin origen"; Wishlist: "Filtros por fuente de dinero".
+- L4 (user decisions, round 3): "Uno solo que combina fuentes"; "Fijos recurrentes + gastos sueltos"; "Según mi fecha de pago"; "Manual: link + título + precio".
+- L5 (user): chose "Mostrame primero el plan técnico"; technical plan presented (Vite+React+TS+PWA, Dexie, integer cents, civil dates, 6 phases).
+- L6 (user, verbatim): "Empezemos por la fase 1." — Phase 1 authorized. Monthly fixed-expense rule (charged to first period of month) noted in plan, not objected.

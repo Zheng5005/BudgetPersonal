@@ -1,0 +1,73 @@
+/** A quincena: from a payday to the day before the next payday. */
+export interface Period {
+  /** Start date, used as the stable period key. */
+  key: string;
+  /** Civil date YYYY-MM-DD, inclusive. */
+  start: string;
+  /** Civil date YYYY-MM-DD, inclusive. */
+  end: string;
+  /** Calendar month (1-12) of the start date, for the monthly view. */
+  month: number;
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function toISO(year: number, month: number, day: number): string {
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+/** Number of days in a month (1-12), leap-year aware. */
+export function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** Add (or subtract) days to a civil date, crossing month/year boundaries. */
+export function addDays(iso: string, days: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return toISO(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+}
+
+/** Clamp a payday to the last day of the month when it does not exist. */
+function payDate(year: number, month: number, payday: number): string {
+  return toISO(year, month, Math.min(payday, daysInMonth(year, month)));
+}
+
+function normalizePaydays(paydays: number[]): number[] {
+  return [...new Set(paydays.filter((d) => Number.isInteger(d) && d >= 1 && d <= 31))].sort(
+    (a, b) => a - b,
+  );
+}
+
+/**
+ * All periods whose start falls in the given year. The last period extends
+ * into the next year, up to the day before its first payday.
+ */
+export function getPeriodsForYear(year: number, paydays: number[]): Period[] {
+  const days = normalizePaydays(paydays);
+  if (days.length === 0) return [];
+
+  const starts: string[] = [];
+  for (let month = 1; month <= 12; month++) {
+    const monthStarts = [...new Set(days.map((d) => payDate(year, month, d)))].sort();
+    starts.push(...monthStarts);
+  }
+
+  const nextYearFirst = payDate(year + 1, 1, days[0]);
+  return starts.map((start, i) => {
+    const nextStart = i + 1 < starts.length ? starts[i + 1] : nextYearFirst;
+    return {
+      key: start,
+      start,
+      end: addDays(nextStart, -1),
+      month: Number(start.slice(5, 7)),
+    };
+  });
+}
+
+/** Inclusive containment check on civil dates. */
+export function isDateInPeriod(date: string, period: Period): boolean {
+  return date >= period.start && date <= period.end;
+}

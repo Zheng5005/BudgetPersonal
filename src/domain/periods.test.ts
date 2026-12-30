@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addDays,
+  daysInMonth,
+  getPeriodsForYear,
+  isDateInPeriod,
+  type Period,
+} from './periods';
+
+describe('daysInMonth', () => {
+  it('returns 31 for January', () => {
+    expect(daysInMonth(2026, 1)).toBe(31);
+  });
+
+  it('returns 28 for February in a non-leap year', () => {
+    expect(daysInMonth(2026, 2)).toBe(28);
+  });
+
+  it('returns 29 for February in a leap year', () => {
+    expect(daysInMonth(2028, 2)).toBe(29);
+  });
+
+  it('returns 30 for April', () => {
+    expect(daysInMonth(2026, 4)).toBe(30);
+  });
+});
+
+describe('addDays', () => {
+  it('adds days within a month', () => {
+    expect(addDays('2026-01-15', 3)).toBe('2026-01-18');
+  });
+
+  it('crosses a month boundary', () => {
+    expect(addDays('2026-01-30', 1)).toBe('2026-01-31');
+    expect(addDays('2026-01-31', 1)).toBe('2026-02-01');
+  });
+
+  it('crosses a year boundary', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('subtracts days with a negative offset', () => {
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('getPeriodsForYear', () => {
+  it('builds two quincenas per month with paydays 15 and 30', () => {
+    const periods = getPeriodsForYear(2026, [15, 30]);
+    expect(periods).toHaveLength(24);
+    expect(periods[0]).toEqual<Period>({
+      key: '2026-01-15',
+      start: '2026-01-15',
+      end: '2026-01-29',
+      month: 1,
+    });
+    expect(periods[1]).toEqual<Period>({
+      key: '2026-01-30',
+      start: '2026-01-30',
+      end: '2026-02-14',
+      month: 1,
+    });
+  });
+
+  it('clamps a payday that does not exist in the month (Feb 2026)', () => {
+    const periods = getPeriodsForYear(2026, [15, 30]);
+    const feb = periods.filter((p) => p.month === 2);
+    expect(feb.map((p) => p.start)).toEqual(['2026-02-15', '2026-02-28']);
+    expect(feb[0].end).toBe('2026-02-27');
+    expect(feb[1].end).toBe('2026-03-14');
+  });
+
+  it('clamps to Feb 29 in a leap year', () => {
+    const periods = getPeriodsForYear(2028, [15, 30]);
+    const feb = periods.filter((p) => p.month === 2);
+    expect(feb.map((p) => p.start)).toEqual(['2028-02-15', '2028-02-29']);
+  });
+
+  it('extends the last period of the year into the next year', () => {
+    const periods = getPeriodsForYear(2026, [15, 30]);
+    const last = periods[periods.length - 1];
+    expect(last.start).toBe('2026-12-30');
+    expect(last.end).toBe('2027-01-14');
+  });
+
+  it('supports a single payday producing monthly periods', () => {
+    const periods = getPeriodsForYear(2026, [1]);
+    expect(periods).toHaveLength(12);
+    expect(periods[0]).toEqual<Period>({
+      key: '2026-01-01',
+      start: '2026-01-01',
+      end: '2026-01-31',
+      month: 1,
+    });
+    expect(periods[11].end).toBe('2026-12-31');
+  });
+
+  it('sorts unsorted paydays and deduplicates them', () => {
+    const periods = getPeriodsForYear(2026, [30, 15, 15]);
+    expect(periods).toHaveLength(24);
+    expect(periods[0].start).toBe('2026-01-15');
+    expect(periods[1].start).toBe('2026-01-30');
+  });
+
+  it('covers every day from the first payday to Dec 31 exactly once', () => {
+    const periods = getPeriodsForYear(2026, [15, 30]);
+    const seen = new Set<string>();
+    for (const p of periods) {
+      let d = p.start;
+      while (d <= p.end) {
+        if (d.startsWith('2026')) {
+          expect(seen.has(d)).toBe(false);
+          seen.add(d);
+        }
+        d = addDays(d, 1);
+      }
+    }
+    // Jan 1-14 belong to the previous year's last period (starts 2025-12-30).
+    expect(seen.size).toBe(365 - 14);
+    expect(seen.has('2026-01-15')).toBe(true);
+    expect(seen.has('2026-12-31')).toBe(true);
+  });
+});
+
+describe('isDateInPeriod', () => {
+  const period: Period = {
+    key: '2026-01-30',
+    start: '2026-01-30',
+    end: '2026-02-14',
+    month: 1,
+  };
+
+  it('includes the start and end dates', () => {
+    expect(isDateInPeriod('2026-01-30', period)).toBe(true);
+    expect(isDateInPeriod('2026-02-14', period)).toBe(true);
+  });
+
+  it('excludes dates outside the period', () => {
+    expect(isDateInPeriod('2026-01-29', period)).toBe(false);
+    expect(isDateInPeriod('2026-02-15', period)).toBe(false);
+  });
+});
