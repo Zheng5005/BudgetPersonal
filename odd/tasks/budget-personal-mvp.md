@@ -12,6 +12,7 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - S6 (navigation): shell with sections Dashboard, Ingresos, Gastos, Ahorro, Wishlist, Ajustes; sections not yet built show a placeholder.
 - S7 (storage): Dexie tables: settings, incomeSources, incomeEntries, fixedExpenses, expenses, savingsContributions, wishlistItems (schema per approved plan).
 - S8 (product decisions, later phases): "Esperado y real por separado"; "Uno solo que combina fuentes"; "Fijos recurrentes + gastos sueltos"; "Aporte manual cuando sobra"; "Un fondo único sin origen"; "Filtros por fuente de dinero"; wishlist "Manual: link + título + precio".
+- S9 (UI, added later): "haz que se vea minima, pero actual, que tenga un poco de vida, como idea, puedes hacer que se vea como una pagina de papel, como si estuviera en un registro." — paper/ledger aesthetic: sheet on desk, red margin rule, ruled lines, serif display + sans body + tabular figures, restrained motion; all existing texts/roles/behavior unchanged.
 
 ## Tasks
 
@@ -22,6 +23,7 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 | T3 | S2, S3 | inline, test-first | 1e8f65c |
 | T4 | S5, S6 | inline | 6726141 |
 | T5 | all Phase 1 | inline gates (test + build) | 41/41 tests, build+PWA OK |
+| T6 | S9 | inline, visual change (no meaningful RED; behavior suite + build as verification) | b77d0ed |
 
 ## Log
 
@@ -32,3 +34,5 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - L5 (user): chose "Mostrame primero el plan técnico"; technical plan presented (Vite+React+TS+PWA, Dexie, integer cents, civil dates, 6 phases).
 - L6 (user, verbatim): "Empezemos por la fase 1." — Phase 1 authorized. Monthly fixed-expense rule (charged to first period of month) noted in plan, not objected.
 - L7 (evidence): Phase 1 complete on feat/budget-personal-mvp. RED observed (4 suites failing on missing domain modules), then GREEN 41/41 (vitest 2.1.9). Gates: npm run build OK (tsc --noEmit + vite build, PWA generateSW, 7 precache entries). Commits: 1e8f65c (T1-T3), 6726141 (T4). Fixes during GREEN: liveQuery querier must stay read-only (seed moved to useEffect); explicit RTL cleanup in setup (Vitest globals off); coverage test aligned to S3 (Jan 1-14 belongs to previous year's last period). Risk: none (all new code, no shared existing behavior).
+- L8 (user, verbatim): "Antes de avanzar, puedes mejorar la UI?, haz que se vea minima, pero actual, que tenga un poco de vida, como idea, puedes hacer que se vea como una pagina de papel, como si estuviera en un registro." — UI restyle authorized before Phase 2; added S9/T6.
+- L9 (evidence): T6 complete, commit b77d0ed. No meaningful RED for a purely visual change; verification = 41/41 behavior tests + build/PWA + headless-Chrome screenshots at 1280px and 390px (desktop dashboard/settings, mobile dashboard/settings). Fixes during review: mobile nav wrapped so the active tab stays visible; muted text darkened to #6b6455 for WCAG AA; stale SW precache in reused Chrome profile diagnosed (fresh profile for proof). Risk: none (styles/markup only; texts, roles and behavior unchanged).
