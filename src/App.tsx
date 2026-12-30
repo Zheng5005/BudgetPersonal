@@ -5,6 +5,7 @@ import GastosPage from './pages/GastosPage';
 import IngresosPage from './pages/IngresosPage';
 import Placeholder from './pages/Placeholder';
 import SettingsPage from './pages/SettingsPage';
+import WishlistPage from './pages/WishlistPage';
 
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -48,6 +49,8 @@ export default function App() {
             <GastosPage />
           ) : section === 'ahorro' ? (
             <AhorroPage />
+          ) : section === 'wishlist' ? (
+            <WishlistPage />
           ) : section === 'ajustes' ? (
             <SettingsPage />
           ) : (

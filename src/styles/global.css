@@ -460,6 +460,7 @@ button:disabled {
 
 .view-toggle {
   display: flex;
+  width: fit-content;
   border: 1px solid var(--ink);
   border-radius: 3px;
   overflow: hidden;
@@ -572,4 +573,23 @@ button:disabled {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Wishlist: item thumbnails and affordability badges. */
+.thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+}
+
+.badge-ok {
+  color: var(--ledger-green);
+  border-color: currentColor;
+}
+
+.badge-miss {
+  color: var(--margin-red);
+  border-color: currentColor;
 }

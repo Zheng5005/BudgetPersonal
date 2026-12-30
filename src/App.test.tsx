@@ -21,14 +21,15 @@ describe('App navigation', () => {
     expect(await screen.findByDisplayValue('15')).toBeInTheDocument();
   });
 
-  it('shows a placeholder for sections built in later phases', async () => {
+  it('opens the Wishlist section with the item form', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'Wishlist' }));
     expect(
-      screen.getByText(
-        'Próximamente: esta sección se construye en una fase posterior.',
-      ),
+      await screen.findByRole('heading', { name: 'Wishlist', level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Agregar artículo' }),
     ).toBeInTheDocument();
   });
 
