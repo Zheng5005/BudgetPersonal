@@ -214,7 +214,10 @@ export function parseBackup(text: string): ParseBackupResult {
         ? raw.exportedAt
         : new Date().toISOString(),
       data: {
-        settings,
+        settings: settings.map((s) => ({
+          ...s,
+          paydays: [...new Set(s.paydays)].sort((a, b) => a - b),
+        })),
         incomeSources,
         incomeEntries,
         fixedExpenses,

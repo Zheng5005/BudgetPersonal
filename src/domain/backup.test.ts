@@ -235,3 +235,16 @@ describe('parseBackup', () => {
     expect(parse(text).ok).toBe(true);
   });
 });
+
+describe('parseBackup paydays normalization', () => {
+  it('sorts and deduplicates paydays like the settings form does', () => {
+    const text = payloadWith((data) => {
+      (data.settings as { paydays: number[] }[])[0].paydays = [30, 15, 15];
+    });
+    const result = parseBackup(text);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.backup.data.settings[0].paydays).toEqual([15, 30]);
+    }
+  });
+});

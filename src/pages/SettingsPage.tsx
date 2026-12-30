@@ -7,6 +7,7 @@ import { useSettings } from '../hooks/useSettings';
 
 const INVALID_BACKUP_MESSAGE =
   'El archivo no es un respaldo válido de BudgetPersonal.';
+const IMPORT_FAILED_MESSAGE = 'No se pudo importar el respaldo.';
 
 /** Reads a picked file as text (Blob.text() with a FileReader fallback). */
 function readFileText(file: File): Promise<string> {
@@ -98,21 +99,25 @@ export default function SettingsPage() {
     setBackupMessage(null);
     if (!file) return;
 
-    const text = await readFileText(file);
-    const parsed = parseBackup(text);
-    if (!parsed.ok) {
-      setBackupMessage({ kind: 'alert', text: INVALID_BACKUP_MESSAGE });
-      return;
+    try {
+      const text = await readFileText(file);
+      const parsed = parseBackup(text);
+      if (!parsed.ok) {
+        setBackupMessage({ kind: 'alert', text: INVALID_BACKUP_MESSAGE });
+        return;
+      }
+
+      const { incomeSources, incomeEntries, wishlistItems } = parsed.backup.data;
+      const accepted = confirm(
+        `Esto reemplaza todos tus datos actuales por los del respaldo (${incomeSources.length} fuentes, ${incomeEntries.length} depósitos, ${wishlistItems.length} artículos). ¿Continuar?`,
+      );
+      if (!accepted) return;
+
+      await applyBackup(parsed.backup);
+      setBackupMessage({ kind: 'status', text: 'Datos importados.' });
+    } catch {
+      setBackupMessage({ kind: 'alert', text: IMPORT_FAILED_MESSAGE });
     }
-
-    const { incomeSources, incomeEntries, wishlistItems } = parsed.backup.data;
-    const accepted = confirm(
-      `Esto reemplaza todos tus datos actuales por los del respaldo (${incomeSources.length} fuentes, ${incomeEntries.length} depósitos, ${wishlistItems.length} artículos). ¿Continuar?`,
-    );
-    if (!accepted) return;
-
-    await applyBackup(parsed.backup);
-    setBackupMessage({ kind: 'status', text: 'Datos importados.' });
   }
 
   return (
