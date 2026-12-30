@@ -14,6 +14,8 @@ npm run preview  # servir el build
 
 ## Estado
 
-Fase 1: scaffold PWA, esquema Dexie, utilidades de dominio (dinero en centavos, quincenas según días de pago) y shell de navegación con Ajustes. Fases siguientes: ingresos y dashboard, gastos, ahorro, wishlist, export/import.
+Repo público: [github.com/Zheng5005/BudgetPersonal](https://github.com/Zheng5005/BudgetPersonal) (rama `main`).
+
+Hecho: scaffold PWA + esquema Dexie; dominio (dinero en centavos, quincenas según días de pago, resúmenes de ingresos y gastos, ahorro); UI libro de cuentas en papel; Ajustes (días de pago); Ingresos (fuentes fijas/esporádicas + depósitos); Gastos (plantilla fija con asignación por quincena del mes + sueltos); Dashboard (esperado vs real, gastos, sobrante, desgloses, vistas quincenal y mensual). En curso: Fase 4 — Ahorro (fondo anual único, aporte manual por quincena sugerido desde el sobrante). Pendientes: Wishlist con filtros de alcanzabilidad, export/import JSON y pulido final.
 
 Especificación y tareas: `odd/tasks/budget-personal-mvp.md`.
