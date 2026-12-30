@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 
 describe('App navigation', () => {
-  it('starts on the dashboard placeholder', () => {
+  it('starts on the dashboard', async () => {
     render(<App />);
     expect(
-      screen.getByRole('heading', { name: 'Dashboard', level: 2 }),
+      await screen.findByRole('heading', { name: 'Dashboard', level: 2 }),
     ).toBeInTheDocument();
   });
 
@@ -29,6 +29,18 @@ describe('App navigation', () => {
       screen.getByText(
         'Próximamente: esta sección se construye en una fase posterior.',
       ),
+    ).toBeInTheDocument();
+  });
+
+  it('opens the Ingresos section with sources and deposits', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Ingresos' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Fuentes de ingreso', level: 3 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Depósitos', level: 3 }),
     ).toBeInTheDocument();
   });
 });

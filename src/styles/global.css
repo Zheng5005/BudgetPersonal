@@ -285,6 +285,28 @@ select:focus {
 .row-amount {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  min-width: 11ch;
+  text-align: right;
+}
+
+.rows-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 2px 4px;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rows-head .row-main {
+  flex: 1;
+  min-width: 180px;
+}
+
+.rows-head .row-amount {
+  font-family: var(--sans);
 }
 
 .row-actions {
@@ -422,6 +444,123 @@ button:disabled {
 
   nav[aria-label='Secciones'] button {
     padding: 8px 9px;
+    font-size: 0.8rem;
+  }
+}
+
+/* Dashboard: period toolbar and summary cards. */
+.period-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.view-toggle button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.view-toggle button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.period-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.period-nav button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.period-nav button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.period-label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  min-width: 18ch;
+  text-align: center;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.card {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 12px 14px;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+}
+
+.card .amount {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.card .amount.pos {
+  color: var(--ledger-green);
+}
+
+.card .amount.neg {
+  color: var(--margin-red);
+}
+
+@media (max-width: 640px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .rows li {
+    gap: 8px;
+  }
+
+  .row-main,
+  .rows-head .row-main {
+    min-width: 120px;
+  }
+
+  .row-amount {
+    min-width: 9ch;
     font-size: 0.8rem;
   }
 }

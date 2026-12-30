@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import DashboardPage from './pages/DashboardPage';
+import IngresosPage from './pages/IngresosPage';
 import Placeholder from './pages/Placeholder';
 import SettingsPage from './pages/SettingsPage';
 
@@ -36,7 +38,11 @@ export default function App() {
           </nav>
         </header>
         <main>
-          {section === 'ajustes' ? (
+          {section === 'dashboard' ? (
+            <DashboardPage />
+          ) : section === 'ingresos' ? (
+            <IngresosPage />
+          ) : section === 'ajustes' ? (
             <SettingsPage />
           ) : (
             <Placeholder
