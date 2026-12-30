@@ -17,31 +17,34 @@ export default function App() {
   const [section, setSection] = useState<SectionId>('dashboard');
 
   return (
-    <div className="app">
-      <header>
-        <h1>BudgetPersonal</h1>
-        <nav aria-label="Secciones">
-          {SECTIONS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-current={section === s.id ? 'page' : undefined}
-              onClick={() => setSection(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </nav>
-      </header>
-      <main>
-        {section === 'ajustes' ? (
-          <SettingsPage />
-        ) : (
-          <Placeholder
-            label={SECTIONS.find((s) => s.id === section)!.label}
-          />
-        )}
-      </main>
+    <div className="desk">
+      <div className="sheet">
+        <header className="book-header">
+          <p className="eyebrow">Libro de cuentas · USD</p>
+          <h1>BudgetPersonal</h1>
+          <nav aria-label="Secciones">
+            {SECTIONS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-current={section === s.id ? 'page' : undefined}
+                onClick={() => setSection(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </nav>
+        </header>
+        <main>
+          {section === 'ajustes' ? (
+            <SettingsPage />
+          ) : (
+            <Placeholder
+              label={SECTIONS.find((s) => s.id === section)!.label}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

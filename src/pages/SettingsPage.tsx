@@ -91,14 +91,14 @@ export default function SettingsPage() {
         Agregar día de pago
       </button>
       <div className="settings-actions">
-        <button type="button" onClick={handleSave}>
+        <button type="button" className="primary" onClick={handleSave}>
           Guardar
         </button>
         {saved && <span role="status">Guardado.</span>}
         {error && <span role="alert">{error}</span>}
       </div>
       <h3>Vista previa del mes actual</h3>
-      <ul>
+      <ul className="ruled">
         {preview.map((p) => (
           <li key={p.key}>
             {p.start} → {p.end}
