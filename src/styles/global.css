@@ -593,3 +593,26 @@ button:disabled {
   color: var(--margin-red);
   border-color: currentColor;
 }
+
+/* Backup: the export/import row and the native file input. */
+.backup-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.backup-actions .file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.backup-actions .file-input {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
