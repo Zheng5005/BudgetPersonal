@@ -195,7 +195,10 @@ ul {
 }
 
 /* Writing on the line. */
-input[type='number'] {
+input[type='number'],
+input[type='text'],
+input[type='date'],
+select {
   font-family: var(--mono);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
@@ -205,13 +208,108 @@ input[type='number'] {
   border-bottom: 1.5px solid var(--rule);
   border-radius: 0;
   padding: 4px 2px;
-  width: 6ch;
   transition: border-color 0.15s ease;
 }
 
-input[type='number']:focus {
+input[type='number'] {
+  width: 6ch;
+}
+
+input[type='number']:focus,
+input[type='text']:focus,
+input[type='date']:focus,
+select:focus {
   outline: none;
   border-bottom-color: var(--ink);
+}
+
+/* Entry forms: fields written across the page. */
+.entry-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px 18px;
+  margin: 10px 0 18px;
+}
+
+.entry-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.entry-form input,
+.entry-form select {
+  width: 100%;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Ledger rows with actions in the right margin. */
+.rows li {
+  flex-wrap: wrap;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.row-date {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.row-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.row-amount {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.row-actions button {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+}
+
+.badge {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1px 6px;
+}
+
+.badge-off {
+  color: var(--margin-red);
+  border-color: currentColor;
 }
 
 button {
