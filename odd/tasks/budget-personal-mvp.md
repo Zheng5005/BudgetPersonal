@@ -17,11 +17,11 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 
 | ID | Specs | Route | Commit |
 |----|-------|-------|--------|
-| T1 | S1, S7 | inline | pending |
-| T2 | S4 | inline, test-first | pending |
-| T3 | S2, S3 | inline, test-first | pending |
-| T4 | S5, S6 | inline | pending |
-| T5 | all Phase 1 | inline gates (test + build) | pending |
+| T1 | S1, S7 | inline | 1e8f65c |
+| T2 | S4 | inline, test-first | 1e8f65c |
+| T3 | S2, S3 | inline, test-first | 1e8f65c |
+| T4 | S5, S6 | inline | 6726141 |
+| T5 | all Phase 1 | inline gates (test + build) | 41/41 tests, build+PWA OK |
 
 ## Log
 
@@ -31,3 +31,4 @@ Personal budget PWA: quincenal income planning (expected vs real), recurring + l
 - L4 (user decisions, round 3): "Uno solo que combina fuentes"; "Fijos recurrentes + gastos sueltos"; "Según mi fecha de pago"; "Manual: link + título + precio".
 - L5 (user): chose "Mostrame primero el plan técnico"; technical plan presented (Vite+React+TS+PWA, Dexie, integer cents, civil dates, 6 phases).
 - L6 (user, verbatim): "Empezemos por la fase 1." — Phase 1 authorized. Monthly fixed-expense rule (charged to first period of month) noted in plan, not objected.
+- L7 (evidence): Phase 1 complete on feat/budget-personal-mvp. RED observed (4 suites failing on missing domain modules), then GREEN 41/41 (vitest 2.1.9). Gates: npm run build OK (tsc --noEmit + vite build, PWA generateSW, 7 precache entries). Commits: 1e8f65c (T1-T3), 6726141 (T4). Fixes during GREEN: liveQuery querier must stay read-only (seed moved to useEffect); explicit RTL cleanup in setup (Vitest globals off); coverage test aligned to S3 (Jan 1-14 belongs to previous year's last period). Risk: none (all new code, no shared existing behavior).
