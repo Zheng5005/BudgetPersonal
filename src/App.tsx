@@ -1,8 +1,47 @@
+import { useState } from 'react';
+import Placeholder from './pages/Placeholder';
+import SettingsPage from './pages/SettingsPage';
+
+const SECTIONS = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'ingresos', label: 'Ingresos' },
+  { id: 'gastos', label: 'Gastos' },
+  { id: 'ahorro', label: 'Ahorro' },
+  { id: 'wishlist', label: 'Wishlist' },
+  { id: 'ajustes', label: 'Ajustes' },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]['id'];
+
 export default function App() {
+  const [section, setSection] = useState<SectionId>('dashboard');
+
   return (
-    <main className="app">
-      <h1>BudgetPersonal</h1>
-      <p>Presupuesto quincenal, ahorro anual y wishlist.</p>
-    </main>
+    <div className="app">
+      <header>
+        <h1>BudgetPersonal</h1>
+        <nav aria-label="Secciones">
+          {SECTIONS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-current={section === s.id ? 'page' : undefined}
+              onClick={() => setSection(s.id)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main>
+        {section === 'ajustes' ? (
+          <SettingsPage />
+        ) : (
+          <Placeholder
+            label={SECTIONS.find((s) => s.id === section)!.label}
+          />
+        )}
+      </main>
+    </div>
   );
 }
